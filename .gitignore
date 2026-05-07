@@ -1,0 +1,27 @@
+# Python
+venv/
+backend/venv/
+__pycache__/
+*.pyc
+
+# Node
+node_modules/
+frontend/node_modules/
+
+# Environment
+.env
+
+# ML Models
+*.pkl
+*.keras
+*.h5
+
+# Dataset
+*.csv
+
+# Build
+dist/
+build/
+
+# VS Code
+.vscode/
