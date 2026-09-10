@@ -91,7 +91,7 @@ cp .env .env.local
 # Edit .env: set DATABASE_URL, SECRET_KEY
 
 # Run the API server
-uvicorn app.main:app --reload --port 8000
+./venv/Scripts/python.exe -m uvicorn app.main:app --reload --port 8000
 ```
 
 API docs available at: http://localhost:8000/docs
@@ -184,3 +184,8 @@ Dashboard available at: http://localhost:5173
 - Tokens expire after 60 minutes (configurable)
 - Passwords are bcrypt-hashed
 - Change `SECRET_KEY` in `.env` before deploying to production
+
+
+
+
+

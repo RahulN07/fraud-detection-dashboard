@@ -2,7 +2,7 @@ import { Outlet, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../utils/AuthContext'
 import {
   LayoutDashboard, Zap, List, BarChart3, FileText,
-  LogOut, Shield, ChevronRight, User, Upload
+  LogOut, Shield, ChevronRight, User, Upload, Radio
 } from 'lucide-react'
 import clsx from 'clsx'
 
@@ -10,6 +10,7 @@ const navItems = [
   { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { to: '/predict', icon: Zap, label: 'Predict' },
   { to: '/batch-scan', icon: Upload, label: 'Batch Scan' },
+  { to: '/live-monitor', icon: Radio, label: 'Live Monitor' },
   { to: '/transactions', icon: List, label: 'Transactions' },
   { to: '/models', icon: BarChart3, label: 'Model Comparison' },
   { to: '/reports', icon: FileText, label: 'Reports' },

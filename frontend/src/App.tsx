@@ -8,6 +8,7 @@ import TransactionsPage from './pages/TransactionsPage'
 import ModelComparisonPage from './pages/ModelComparisonPage'
 import ReportsPage from './pages/ReportsPage'
 import BatchScanPage from './pages/BatchScanPage'
+import LiveMonitorPage from './pages/LiveMonitorPage'
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth()
@@ -33,14 +34,13 @@ export default function App() {
               <Layout />
             </PrivateRoute>
           }>
-            <Route index element={<Navigate to="/dashboard" replace />} />
             <Route path="dashboard" element={<DashboardPage />} />
             <Route path="predict" element={<PredictionPage />} />
+            <Route path="batch-scan" element={<BatchScanPage />} />
+            <Route path="live-monitor" element={<LiveMonitorPage />} />
             <Route path="transactions" element={<TransactionsPage />} />
             <Route path="models" element={<ModelComparisonPage />} />
             <Route path="reports" element={<ReportsPage />} />
-            <Route path="batch-scan" element={<BatchScanPage />} />
-            
           </Route>
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>

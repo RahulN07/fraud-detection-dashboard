@@ -1,17 +1,22 @@
-import uuid
 import io
+import uuid
+from typing import Annotated
+
 import pandas as pd
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, Depends, File, UploadFile
 from pydantic import BaseModel
-from typing import Optional
+from sqlalchemy.orm import Session
+
 from app.database import get_db
-from app.models.transaction import Transaction, Prediction
+from app.ml.predictor import predictor
+from app.models.transaction import Prediction, Transaction
 from app.models.user import User
 from app.utils.auth import get_current_user
-from app.ml.predictor import predictor
 
 router = APIRouter(prefix="/api/predict", tags=["Prediction"])
+DatabaseSession = Annotated[Session, Depends(get_db)]
+CurrentUser = Annotated[User, Depends(get_current_user)]
+BatchFile = Annotated[UploadFile, File(...)]
 
 
 class TransactionInput(BaseModel):
@@ -45,14 +50,14 @@ class TransactionInput(BaseModel):
     v28: float = 0.0
     amount: float = 100.0
     time_seconds: float = 0.0
-    transaction_id: Optional[str] = None
+    transaction_id: str | None = None
 
 
 @router.post("/")
 def predict(
     payload: TransactionInput,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    db: DatabaseSession,
+    current_user: CurrentUser,
 ):
     transaction_id = payload.transaction_id or str(uuid.uuid4())
 
@@ -89,7 +94,7 @@ def predict(
 
 # ✅ BATCH UPLOAD (MAIN FEATURE)
 @router.post("/batch-upload")
-async def batch_upload(file: UploadFile = File(...)):
+async def batch_upload(file: BatchFile):
     content = await file.read()
 
     df = pd.read_csv(io.BytesIO(content))
@@ -103,13 +108,15 @@ async def batch_upload(file: UploadFile = File(...)):
         data = row.to_dict()
         result = predictor.predict(data)
 
-        results.append({
-            "transaction_id": str(uuid.uuid4()),
-            "amount": data.get("Amount", 0),
-            "risk_score": result["risk_score"],
-            "risk_level": result["risk_level"],
-            "final_verdict": result["final_verdict"],
-        })
+        results.append(
+            {
+                "transaction_id": str(uuid.uuid4()),
+                "amount": data.get("Amount", 0),
+                "risk_score": result["risk_score"],
+                "risk_level": result["risk_level"],
+                "final_verdict": result["final_verdict"],
+            }
+        )
 
     total = len(results)
     fraud = sum(1 for r in results if r["final_verdict"])
@@ -121,6 +128,7 @@ async def batch_upload(file: UploadFile = File(...)):
         "results": results,
     }
 
+
 class SamplePredictRequest(BaseModel):
     risk_type: str
 
@@ -128,8 +136,8 @@ class SamplePredictRequest(BaseModel):
 @router.post("/sample")
 def predict_sample(
     payload: SamplePredictRequest,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    db: DatabaseSession,
+    current_user: CurrentUser,
 ):
     df = pd.read_csv("data/creditcard.csv")
 

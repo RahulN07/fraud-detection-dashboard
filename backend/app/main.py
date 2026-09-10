@@ -1,10 +1,12 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from contextlib import asynccontextmanager
+
 from app.config import settings
-from app.database import engine, Base
+from app.database import Base, engine
 from app.ml.predictor import predictor
-from app.routers import auth, predict, analytics, reports, transactions
+from app.routers import analytics, auth, live, predict, reports, transactions
 
 
 @asynccontextmanager
@@ -45,6 +47,7 @@ app.include_router(predict.router)
 app.include_router(analytics.router)
 app.include_router(reports.router)
 app.include_router(transactions.router)
+app.include_router(live.router)
 
 
 @app.get("/")

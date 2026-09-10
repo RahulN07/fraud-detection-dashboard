@@ -1,13 +1,18 @@
-from datetime import datetime
+from datetime import datetime, timezone
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
 from pydantic import BaseModel
+from sqlalchemy.orm import Session
+
 from app.database import get_db
-from app.models.transaction import Transaction, Prediction
+from app.models.transaction import Prediction, Transaction
 from app.models.user import User
 from app.utils.auth import get_current_user
 
 router = APIRouter(prefix="/api/admin", tags=["Admin"])
+DatabaseSession = Annotated[Session, Depends(get_db)]
+CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
 class AdminAction(BaseModel):
@@ -21,9 +26,9 @@ def require_admin(user: User):
 
 @router.get("/transactions")
 def list_admin_transactions(
+    db: DatabaseSession,
+    current_user: CurrentUser,
     status: str | None = None,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     require_admin(current_user)
 
@@ -66,7 +71,7 @@ def update_transaction_status(
 
     txn.status = new_status
     txn.admin_action_by = current_user.id
-    txn.admin_action_at = datetime.utcnow()
+    txn.admin_action_at = datetime.now(timezone.utc)
     txn.admin_note = note
 
     db.commit()
@@ -83,30 +88,36 @@ def update_transaction_status(
 def approve_transaction(
     transaction_id: str,
     payload: AdminAction,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    db: DatabaseSession,
+    current_user: CurrentUser,
 ):
     require_admin(current_user)
-    return update_transaction_status(transaction_id, "APPROVED", payload.note, db, current_user)
+    return update_transaction_status(
+        transaction_id, "APPROVED", payload.note, db, current_user
+    )
 
 
 @router.post("/transactions/{transaction_id}/block")
 def block_transaction(
     transaction_id: str,
     payload: AdminAction,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    db: DatabaseSession,
+    current_user: CurrentUser,
 ):
     require_admin(current_user)
-    return update_transaction_status(transaction_id, "BLOCKED", payload.note, db, current_user)
+    return update_transaction_status(
+        transaction_id, "BLOCKED", payload.note, db, current_user
+    )
 
 
 @router.post("/transactions/{transaction_id}/review")
 def review_transaction(
     transaction_id: str,
     payload: AdminAction,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    db: DatabaseSession,
+    current_user: CurrentUser,
 ):
     require_admin(current_user)
-    return update_transaction_status(transaction_id, "UNDER_REVIEW", payload.note, db, current_user)
+    return update_transaction_status(
+        transaction_id, "UNDER_REVIEW", payload.note, db, current_user
+    )

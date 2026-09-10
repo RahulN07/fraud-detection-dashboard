@@ -1,6 +1,6 @@
 import os
+
 from pydantic_settings import BaseSettings
-from typing import List
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # 👆 IMPORTANT CHANGE (go 2 levels up)
@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     SCALER_PATH: str = os.path.join(BASE_DIR, "trained_models", "scaler.pkl")
 
     @property
-    def cors_origins_list(self) -> List[str]:
+    def cors_origins_list(self) -> list[str]:
         return [origin.strip() for origin in self.CORS_ORIGINS.split(",")]
 
     class Config:

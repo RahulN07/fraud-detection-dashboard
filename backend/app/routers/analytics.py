@@ -1,19 +1,24 @@
+from datetime import datetime, timedelta, timezone
+from typing import Annotated
+
 from fastapi import APIRouter, Depends
+from sqlalchemy import func
 from sqlalchemy.orm import Session
-from sqlalchemy import func, text
-from datetime import datetime, timedelta
+
 from app.database import get_db
-from app.models.transaction import Transaction, Prediction
+from app.models.transaction import Prediction, Transaction
 from app.models.user import User
 from app.utils.auth import get_current_user
 
 router = APIRouter(prefix="/api/analytics", tags=["Analytics"])
+DatabaseSession = Annotated[Session, Depends(get_db)]
+CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
 @router.get("/dashboard")
 def get_dashboard(
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    db: DatabaseSession,
+    current_user: CurrentUser,
 ):
     """Main dashboard KPIs and charts data."""
     total = db.query(func.count(Transaction.id)).scalar() or 0
@@ -32,7 +37,7 @@ def get_dashboard(
     # Recent 7 days trend (daily breakdown)
     daily_trend = []
     for i in range(6, -1, -1):
-        day = datetime.utcnow().date() - timedelta(days=i)
+        day = datetime.now(timezone.utc).date() - timedelta(days=i)
         day_start = datetime.combine(day, datetime.min.time())
         day_end = datetime.combine(day, datetime.max.time())
 
@@ -98,8 +103,8 @@ def get_dashboard(
 
 @router.get("/model-performance")
 def get_model_performance(
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    db: DatabaseSession,
+    current_user: CurrentUser,
 ):
     """Model performance comparison metrics."""
     total_preds = db.query(func.count(Prediction.id)).scalar() or 0

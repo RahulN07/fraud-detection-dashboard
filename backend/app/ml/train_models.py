@@ -8,13 +8,13 @@ import os
 # 🔥 Force CPU (fixes TensorFlow crash on Windows)
 os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
 
+import joblib
 import numpy as np
 import pandas as pd
-import joblib
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.preprocessing import StandardScaler
-from sklearn.model_selection import train_test_split
 from sklearn.metrics import classification_report, roc_auc_score
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
 
 
 # ---------------- RF ---------------- #
@@ -86,7 +86,7 @@ def train_ann(X_train, y_train, X_test, y_test):
 
         print("🚀 Starting training...")
 
-        history = model.fit(
+        model.fit(
             X_train,
             y_train,
             epochs=10,               # 🔥 reduce first for testing
@@ -107,7 +107,7 @@ def train_ann(X_train, y_train, X_test, y_test):
 
         return model
 
-    except Exception as e:
+    except (ImportError, ModuleNotFoundError, OSError, RuntimeError, ValueError, TypeError) as e:
         print("❌ ANN TRAINING ERROR:", str(e))
         return None
 
@@ -160,7 +160,7 @@ def main():
         else:
             print("❌ ANN NOT saved")
 
-    except Exception as e:
+    except (ImportError, ModuleNotFoundError, OSError, RuntimeError, ValueError, TypeError) as e:
         print("❌ ANN FAILED:", str(e))
         print("⚠️ Continuing without ANN...")
 

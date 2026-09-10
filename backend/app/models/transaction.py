@@ -1,5 +1,6 @@
-from sqlalchemy import Column, Integer, String, Float, Boolean, DECIMAL, TIMESTAMP
+from sqlalchemy import DECIMAL, TIMESTAMP, Boolean, Column, Float, Integer, String
 from sqlalchemy.sql import func
+
 from app.database import Base
 
 

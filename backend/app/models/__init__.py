@@ -1,4 +1,4 @@
+from app.models.transaction import Prediction, Report, Transaction
 from app.models.user import User
-from app.models.transaction import Transaction, Prediction, Report
 
-__all__ = ["User", "Transaction", "Prediction", "Report"]
+__all__ = ["Prediction", "Report", "Transaction", "User"]

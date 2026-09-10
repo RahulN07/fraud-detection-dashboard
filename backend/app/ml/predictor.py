@@ -1,7 +1,9 @@
 import os
-import numpy as np
+from typing import Any
+
 import joblib
-from typing import Dict, Any
+import numpy as np
+
 from app.config import settings
 
 FEATURE_COLUMNS = [f"v{i}" for i in range(1, 29)] + ["amount", "time_seconds"]
@@ -32,12 +34,13 @@ class FraudPredictor:
             # 🧠 Load ANN safely
             try:
                 import tensorflow as tf
+
                 if os.path.exists(settings.ANN_MODEL_PATH):
                     self.ann_model = tf.keras.models.load_model(settings.ANN_MODEL_PATH)
                     print("✅ ANN model loaded")
                 else:
                     print("❌ ANN model NOT found")
-            except Exception as e:
+            except (ImportError, OSError, RuntimeError, TypeError, ValueError) as e:
                 print(f"❌ ANN load failed: {e}")
 
             # 📊 Load scaler
@@ -49,11 +52,11 @@ class FraudPredictor:
 
             self._loaded = True
 
-        except Exception as e:
+        except (EOFError, OSError, RuntimeError, TypeError, ValueError) as e:
             print(f"❌ Model loading failed: {e}")
             self._loaded = False
 
-    def _prepare_features(self, data: Dict[str, Any]):
+    def _prepare_features(self, data: dict[str, Any]):
         features = [data.get(col, 0.0) for col in FEATURE_COLUMNS]
         X = np.array(features).reshape(1, -1)
 
@@ -71,7 +74,7 @@ class FraudPredictor:
             return "HIGH"
         return "CRITICAL"
 
-    def predict(self, data: Dict[str, Any]) -> Dict[str, Any]:
+    def predict(self, data: dict[str, Any]) -> dict[str, Any]:
         if not self._loaded:
             return self._mock_predict(data.get("amount", 0))
 
@@ -87,17 +90,13 @@ class FraudPredictor:
         else:
             ann_prob = rf_prob  # fallback
 
-        ann_pred = ann_prob > 0.7   # stricter threshold
+        ann_pred = ann_prob > 0.7  # stricter threshold
 
         # 🔥 SMART DECISION SYSTEM
         # Give more weight to RF
         risk_score = (0.7 * rf_prob) + (0.3 * ann_prob)
 
-        if rf_prob > 0.65:
-            final_verdict = True
-        elif ann_prob > 0.85:
-            final_verdict = True
-        elif risk_score > 0.7:
+        if rf_prob > 0.65 or ann_prob > 0.85 or risk_score > 0.7:
             final_verdict = True
         else:
             final_verdict = False
@@ -127,11 +126,7 @@ class FraudPredictor:
 
         risk_score = (0.7 * rf_prob) + (0.3 * ann_prob)
 
-        final_verdict = (
-            rf_prob > 0.65 or
-            ann_prob > 0.85 or
-            risk_score > 0.7
-        )
+        final_verdict = rf_prob > 0.65 or ann_prob > 0.85 or risk_score > 0.7
 
         return {
             "rf_prediction": rf_prob > 0.5,
@@ -146,4 +141,4 @@ class FraudPredictor:
 
 
 # ✅ Singleton instance
-predictor = FraudPredictor() 
+predictor = FraudPredictor()

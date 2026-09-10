@@ -1,22 +1,26 @@
-from fastapi import APIRouter, Depends, Query
+
+from typing import Annotated
+
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-from sqlalchemy import func
-from typing import Optional
+
 from app.database import get_db
-from app.models.transaction import Transaction, Prediction
+from app.models.transaction import Prediction, Transaction
 from app.models.user import User
 from app.utils.auth import get_current_user
 
 router = APIRouter(prefix="/api/transactions", tags=["Transactions"])
+DatabaseSession = Annotated[Session, Depends(get_db)]
+CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
 @router.get("/")
 def list_transactions(
+    db: DatabaseSession,
+    current_user: CurrentUser,
     skip: int = 0,
     limit: int = 50,
-    fraud_only: Optional[bool] = None,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    fraud_only: bool | None = None,
 ):
     query = db.query(Transaction, Prediction).outerjoin(
         Prediction, Transaction.transaction_id == Prediction.transaction_id
@@ -48,8 +52,8 @@ def list_transactions(
 
 @router.get("/my")
 def my_transactions(
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    db: DatabaseSession,
+    current_user: CurrentUser,
 ):
     results = (
         db.query(Transaction, Prediction)
@@ -78,8 +82,8 @@ def my_transactions(
 @router.get("/{transaction_id}")
 def get_transaction(
     transaction_id: str,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    db: DatabaseSession,
+    current_user: CurrentUser,
 ):
     result = (
         db.query(Transaction, Prediction)
